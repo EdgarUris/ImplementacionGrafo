@@ -10,4 +10,14 @@
         <maven.compiler.release>23</maven.compiler.release>
         <exec.mainClass>com.mycompany.grafo_261147.Grafo_261147</exec.mainClass>
     </properties>
+    <build>
+        <resources>
+            <resource>
+                <directory>src/main/resources</directory>
+            </resource>
+            <resource>
+                <directory>src/resources</directory>
+            </resource>
+        </resources>
+    </build>
 </project>

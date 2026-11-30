@@ -163,6 +163,16 @@ for (int i = 0; i < distanciasDAG.size(); i++) {
 
 Las listas también siguen el orden de `obtenerVertices()` (no el del ordenamiento topológico). Este método sirve para buscar rutas de menor costo cuando las conexiones forman un DAG; a diferencia de Dijkstra, puede trabajar con pesos negativos, siempre que el grafo no tenga ciclos. Los vértices inalcanzables conservan `Double.MAX_VALUE` y su predecesor es `null`.
 
+## Visualización del mapa de Sonora
+
+Las clases nuevas están en el paquete `com.mycompany.grafo_261147.presentacion`:
+
+- `DatosSonora`: grafo no dirigido y ponderado (distancias en km) y coordenadas de cada ciudad sobre el mapa. También verifica que grafo y mapa estén sincronizados. `Álamos` se incluye como vértice porque aparece en las aristas.
+- `PanelMapaSonora`: dibuja la imagen `src/resources/images/mapaSonora.png` como fondo y traza encima los vértices y aristas leyendo el grafo. Un clic resalta la ciudad o la arista más cercana; solo puede haber un elemento resaltado y un clic en zona vacía lo quita.
+- `VisualizadorMapaSonora`: `JFrame` con el panel y una barra de estado que muestra la selección.
+
+Para abrirlo, ejecuta la clase `VisualizadorMapaSonora` (método `main`). Maven copia la imagen al classpath mediante la sección `<resources>` de `pom.xml`.
+
 ## Errores y excepciones
 
 Los métodos no declaran `throws Exception`: utilizan excepciones específicas y no verificadas:
