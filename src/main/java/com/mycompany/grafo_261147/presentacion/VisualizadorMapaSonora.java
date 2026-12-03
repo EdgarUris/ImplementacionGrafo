@@ -14,7 +14,9 @@ import javax.swing.SwingUtilities;
 
 /**
  * Ventana que muestra el mapa de Sonora con el grafo de ciudades dibujado
- * sobre él. Incluye una barra de estado que indica el elemento seleccionado.
+ * sobre él. Incluye un panel superior con los botones de los algoritmos, una
+ * barra de estado con el elemento seleccionado y un panel informativo
+ * superpuesto en la esquina inferior izquierda del mapa.
  *
  * @author EdgarUrias
  */
@@ -27,18 +29,28 @@ public class VisualizadorMapaSonora extends JFrame {
      * Crea la ventana con el grafo ya definido en {@link DatosSonora}.
      */
     public VisualizadorMapaSonora() {
-        super("Mapa de Sonora — Grafo de ciudades");
+        super("Mapa de Sonora");
         setDefaultCloseOperation(JFrame.DISPOSE_ON_CLOSE);
 
         Grafo<String> grafo = DatosSonora.crearGrafo();
         PanelMapaSonora panel = new PanelMapaSonora(grafo);
+        PanelInformacionAlgoritmos informacion = new PanelInformacionAlgoritmos();
+
+        PanelBotonesAlgoritmos botones =
+                new PanelBotonesAlgoritmos(panel::getSeleccion);
+        botones.setAlEjecutar(informacion::actualizar);
+        botones.setAlExplicar(informacion::mostrarExplicacion);
 
         JLabel estado = new JLabel(SIN_SELECCION);
         estado.setBorder(BorderFactory.createEmptyBorder(6, 10, 6, 10));
         panel.setSeleccionListener(seleccion ->
                 estado.setText(seleccion == null ? SIN_SELECCION : seleccion.descripcion()));
 
-        add(panel, BorderLayout.CENTER);
+        PanelMapaConInformacion mapaConInformacion =
+                new PanelMapaConInformacion(panel, informacion);
+
+        add(botones, BorderLayout.NORTH);
+        add(mapaConInformacion, BorderLayout.CENTER);
         add(estado, BorderLayout.SOUTH);
         pack();
         setLocationRelativeTo(null);

@@ -43,7 +43,7 @@ public class ResultadoCaminos<T> {
             throw new IllegalArgumentException(
                     "Distancias y predecesores deben tener el mismo tamaño");
         }
-        //para q no se mueva nADA
+        //para que no se mueva nada
         this.distancias = Collections.unmodifiableList(new ArrayList<>(distancias));
         this.predecesores = Collections.unmodifiableList(new ArrayList<>(predecesores));
     }

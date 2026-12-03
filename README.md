@@ -169,7 +169,13 @@ Las clases nuevas están en el paquete `com.mycompany.grafo_261147.presentacion`
 
 - `DatosSonora`: grafo no dirigido y ponderado (distancias en km) y coordenadas de cada ciudad sobre el mapa. También verifica que grafo y mapa estén sincronizados. `Álamos` se incluye como vértice porque aparece en las aristas.
 - `PanelMapaSonora`: dibuja la imagen `src/resources/images/mapaSonora.png` como fondo y traza encima los vértices y aristas leyendo el grafo. Un clic resalta la ciudad o la arista más cercana; solo puede haber un elemento resaltado y un clic en zona vacía lo quita.
-- `VisualizadorMapaSonora`: `JFrame` con el panel y una barra de estado que muestra la selección.
+- `VisualizadorMapaSonora`: `JFrame` con los botones arriba, el mapa en el centro y una barra de estado abajo.
+- `PanelBotonesAlgoritmos`: botones de Dijkstra, BFS y Kruskal. Dijkstra y BFS exigen una ciudad seleccionada; si no la hay, escriben un mensaje de error en el panel del mapa. Ya no se usan `JOptionPane`.
+- `ExplicacionesAlgoritmos`: textos informativos de los tres botones.
+- `PanelInformacionAlgoritmos`: panel superpuesto en la esquina inferior izquierda del mapa con la explicación del botón pulsado y los indicadores de distancias (Dijkstra), niveles (BFS) y distancia mínima total (Kruskal).
+- `PanelMapaConInformacion`: contenedor que coloca el mapa a tamaño completo y el panel informativo encima, abajo a la izquierda.
+
+Los algoritmos **aún no se ejecutan**: los botones preparan la validación y muestran los textos/indicadores pendientes, a la espera de que se apruebe su implementación.
 
 Para abrirlo, ejecuta la clase `VisualizadorMapaSonora` (método `main`). Maven copia la imagen al classpath mediante la sección `<resources>` de `pom.xml`.
 
