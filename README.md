@@ -163,19 +163,43 @@ for (int i = 0; i < distanciasDAG.size(); i++) {
 
 Las listas también siguen el orden de `obtenerVertices()` (no el del ordenamiento topológico). Este método sirve para buscar rutas de menor costo cuando las conexiones forman un DAG; a diferencia de Dijkstra, puede trabajar con pesos negativos, siempre que el grafo no tenga ciclos. Los vértices inalcanzables conservan `Double.MAX_VALUE` y su predecesor es `null`.
 
+### Kruskal (árbol de expansión mínima)
+
+`kruskal` devuelve las aristas de menor costo que conectan todos los vértices sin formar ciclos. Está pensado para grafos no dirigidos y ponderados; el resultado se devuelve ordenado de menor a mayor peso:
+
+```java
+import java.util.List;
+
+import com.mycompany.grafo_261147.Arista;
+import com.mycompany.grafo_261147.Grafo;
+
+Grafo<String> grafoNoDirigido = new Grafo<>(false, true);
+grafoNoDirigido.insertarVertice("A");
+grafoNoDirigido.insertarVertice("B");
+grafoNoDirigido.insertarVertice("C");
+grafoNoDirigido.insertarVertice("D");
+
+grafoNoDirigido.insertarArista("A", "B", 2.0);
+grafoNoDirigido.insertarArista("A", "C", 5.0);
+grafoNoDirigido.insertarArista("B", "C", 1.0);
+grafoNoDirigido.insertarArista("B", "D", 4.0);
+grafoNoDirigido.insertarArista("C", "D", 2.0);
+
+List<Arista<String>> aristasMST = grafoNoDirigido.kruskal();
+for (Arista<String> arista : aristasMST) {
+    System.out.println(arista);
+}
+```
+
+El algoritmo ordena las aristas por peso y las agrega solo si conectan componentes que todavía no estaban conectados, evitando así ciclos. Si el grafo es conexo, devuelve un árbol de expansión mínima con `V - 1` aristas; si no es conexo, devuelve un bosque de expansión mínima. Es útil, por ejemplo, para conectar ciudades al menor costo total según las distancias asignadas a las rutas.
+
 ## Visualización del mapa de Sonora
 
-Las clases nuevas están en el paquete `com.mycompany.grafo_261147.presentacion`:
+Con este grafo fue posible implementar la visualización de un Mapa de Sonora en Java
 
-- `DatosSonora`: grafo no dirigido y ponderado (distancias en km) y coordenadas de cada ciudad sobre el mapa. También verifica que grafo y mapa estén sincronizados. `Álamos` se incluye como vértice porque aparece en las aristas.
-- `PanelMapaSonora`: dibuja la imagen `src/resources/images/mapaSonora.png` como fondo y traza encima los vértices y aristas leyendo el grafo. Un clic resalta la ciudad o la arista más cercana; solo puede haber un elemento resaltado y un clic en zona vacía lo quita.
-- `VisualizadorMapaSonora`: `JFrame` con los botones arriba, el mapa en el centro y una barra de estado abajo.
-- `PanelBotonesAlgoritmos`: botones de Dijkstra, BFS y Kruskal. Dijkstra y BFS exigen una ciudad seleccionada; si no la hay, escriben un mensaje de error en el panel del mapa. Ya no se usan `JOptionPane`.
-- `ExplicacionesAlgoritmos`: textos informativos de los tres botones.
-- `PanelInformacionAlgoritmos`: panel superpuesto en la esquina inferior izquierda del mapa con la explicación del botón pulsado y los indicadores de distancias (Dijkstra), niveles (BFS) y distancia mínima total (Kruskal).
-- `PanelMapaConInformacion`: contenedor que coloca el mapa a tamaño completo y el panel informativo encima, abajo a la izquierda.
-
-Los algoritmos **aún no se ejecutan**: los botones preparan la validación y muestran los textos/indicadores pendientes, a la espera de que se apruebe su implementación.
+- `DatosSonora`: grafo no dirigido y ponderado (distancias en km) y coordenadas de cada ciudad sobre el mapa.
+- `PanelMapaSonora`: dibuja la imagen del mapa de fondo como fondo y traza encima los vértices y aristas leyendo el grafo. Un clic resalta la ciudad o la arista más cercana; solo puede haber un elemento resaltado y un clic en zona vacía lo quita.
+- `VisualizadorMapaSonora`: `JFrame` con el panel y una barra de estado que muestra la selección.
 
 Para abrirlo, ejecuta la clase `VisualizadorMapaSonora` (método `main`). Maven copia la imagen al classpath mediante la sección `<resources>` de `pom.xml`.
 
@@ -192,5 +216,5 @@ Todos los métodos públicos y privados están documentados con Javadoc.
 
 ## Pendientes
 
-- Algoritmos de Kruskal y BST (para un proyecto)
+- BST (para un proyecto)
 - Detección de ciclos en grafos dirigidos
