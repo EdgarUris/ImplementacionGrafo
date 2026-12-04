@@ -8,6 +8,7 @@ package com.mycompany.grafo_261147;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collections;
+import java.util.Comparator;
 import java.util.HashMap;
 import java.util.LinkedList;
 import java.util.List;
@@ -586,6 +587,123 @@ public class Grafo<T> {
         }
 
         return new ResultadoCaminos<>(shortest, predecesores);
+    }
+
+    /**
+     * Devuelve todas las aristas del grafo como objetos {@link Arista}.
+     *
+     * <p>En un grafo no dirigido se recorre solo la mitad superior de la
+     * matriz (fila {@code i}, columnas {@code j > i}) porque cada arista está
+     * duplicada en ambos sentidos. En un grafo dirigido se recorre la matriz
+     * completa, respetando el sentido de cada arista.</p>
+     *
+     * @return lista de aristas, con su origen, destino y peso
+     */
+    public List<Arista<T>> getAristas() {
+        //lista de retorno
+        List<Arista<T>> aristas = new ArrayList<>();
+        int n = vertices.size();
+
+        //si es dirigido es necesario revisar toda la matriz
+        if (tipo.esDirigido()) {
+            for (int i = 0; i < n; i++) {
+                for (int j = 0; j < n; j++) {
+                    Double peso = matriz[i][j];
+                    if (peso != null) {
+                        aristas.add(new Arista<>(vertices.get(i), vertices.get(j), peso));
+                    }
+                }
+            }
+            //pero si es no dirigido, solo falta revisar una mitad del arreglo, ya que la diagonal
+            //desde [0][0] hasta [n][n] funciona como un espejo
+        } else {
+            for (int i = 0; i < n; i++) {
+                for (int j = i + 1; j < n; j++) {
+                    Double peso = matriz[i][j];
+                    if (peso != null) {
+                        aristas.add(new Arista<>(vertices.get(i), vertices.get(j), peso));
+                    }
+                }
+            }
+        }
+        return aristas;
+    }
+
+    /**
+     * Calcula el árbol de expansión mínima con el algoritmo de Kruskal.
+     *
+     * <p>Parte de {@link #getAristas()}, ordena las aristas de menor a mayor
+     * peso y las va aceptando siempre que no formen un ciclo.</p>
+     *
+     * @return aristas que componen el MST, ordenadas de menor a mayor peso
+     */
+    public List<Arista<T>> kruskal() {
+        //obtener todas las aristas del grafo
+        List<Arista<T>> ordenadas = new ArrayList<>(getAristas());
+        //ordenar de menor a mayor comparando el peso de las aristas con un comparador
+        ordenadas.sort(Comparator.comparingDouble(Arista::peso));
+
+        //mapa para verificar que no haya ciclos
+        Map<T, T> padre = new HashMap<>();
+        for (T vertice : vertices) {
+            //inicialmente se asigna el padre de un vertice como si mismo
+            //esto despues cambiará al recorrer las aristas
+            padre.put(vertice, vertice);
+        }
+
+        List<Arista<T>> resultado = new ArrayList<>();
+
+        //para cada arista de las ordenadas
+        for (Arista<T> arista : ordenadas) {
+            /*
+            * en este proceso pasan unas cosas
+            * la raiz se refiere al primer vertice explorado de un subgrafo,
+            * o mejor dicho, un conjunto de aristas
+            * entonces, el vertice origen y el vertice destino forman una arista,
+            * y hay que evaluar si en esa arista, la raiz de origen y destino son diferentes.
+            * si son diferentes, esto quiere decir que no se formará un ciclo.
+            * pero, si origen y destino son iguales, esto significa que hay un ciclo
+            * si no se forma ciclo, agrega la arista al resultado
+            * si hay ciclo, no se agrega
+            */
+
+            T raizOrigen = encontrarRaiz(padre, arista.origen());
+            T raizDestino = encontrarRaiz(padre, arista.destino());
+            if (!raizOrigen.equals(raizDestino)) {
+                padre.put(raizOrigen, raizDestino);
+                resultado.add(arista);
+                //kruskal un dia dijo
+                //"solo necesitas nVertices-1 aristas para conectar el grafo completo"
+                //o quizas no dijo eso
+                //pero eso es real
+                //por eso se termina cuando hay nVertices-1 aristas
+                if(resultado.size() == getNumeroVertices()-1){
+                    break;
+                }
+            }
+        }
+        return resultado;
+    }
+
+    /**
+     * Devuelve la raíz del conjunto al que pertenece un vértice, comprimiendo
+     * el camino para acelerar búsquedas posteriores.
+     *
+     * @param padre    mapa de cada vértice a su predecesor en el conjunto
+     * @param vertice  vértice que se desea localizar
+     * @return raíz de su conjunto
+     */
+    private T encontrarRaiz(Map<T, T> padre, T vertice) {
+        T raiz = vertice;
+        while (!padre.get(raiz).equals(raiz)) {
+            raiz = padre.get(raiz);
+        }
+        while (!padre.get(vertice).equals(vertice)) {
+            T siguiente = padre.get(vertice);
+            padre.put(vertice, raiz);
+            vertice = siguiente;
+        }
+        return raiz;
     }
 
     /**

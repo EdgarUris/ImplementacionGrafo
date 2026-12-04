@@ -22,7 +22,7 @@ public class Grafo_261147 {
      */
     public static void main(String[] args) {
 
-        probarGrafoDirigidoPonderado();
+        probarGrafoNoDirigidoPonderado();
     }
 
     /**
@@ -147,7 +147,7 @@ public class Grafo_261147 {
         Nodo<Integer> n8 = new Nodo<>(8);
         Nodo<Integer> n9 = new Nodo<>(9);
         Nodo<Integer> n10 = new Nodo<>(10);
-        System.out.println("Prueba de BFS y DFS");
+        //System.out.println("Prueba de BFS y DFS");
         Grafo<Nodo<Integer>> gndp = new Grafo<>(false, true);
         
         gndp.insertarVertice(n1);
@@ -161,22 +161,32 @@ public class Grafo_261147 {
         gndp.insertarVertice(n9);
         gndp.insertarVertice(n10);
         
-        gndp.insertarArista(n1, n2, 1);
-        gndp.insertarArista(n2, n3, 1);
-        gndp.insertarArista(n3, n4, 1);
-        gndp.insertarArista(n2, n4, 1);
-        gndp.insertarArista(n3, n5, 1);
-        gndp.insertarArista(n4, n5, 1);
-        gndp.insertarArista(n5, n6, 1);
-        gndp.insertarArista(n6, n7, 1);
-        gndp.insertarArista(n6, n8, 1);
+        gndp.insertarArista(n1, n2, 2);
+        gndp.insertarArista(n2, n3, 4);
+        gndp.insertarArista(n3, n4, 3);
+        gndp.insertarArista(n2, n4, 5);
+        gndp.insertarArista(n3, n5, 7);
+        gndp.insertarArista(n4, n5, 8);
+        gndp.insertarArista(n5, n6, 6);
+        gndp.insertarArista(n6, n7, 9);
+        gndp.insertarArista(n6, n8, 4);
+        gndp.insertarArista(n7, n9, 3);
         gndp.insertarArista(n9, n10, 1);
+        gndp.insertarArista(n1, n4, 7);
+        gndp.insertarArista(n4, n7, 6);
+        gndp.insertarArista(n7, n8, 6);
+        gndp.insertarArista(n4, n6, 4);
         
-        gndp.BusquedaEnAnchura(n6);
+        // gndp.BusquedaEnAnchura(n6);
         
         System.out.println("\n");
         
-        gndp.BusquedaEnProfundidad();
+        // gndp.BusquedaEnProfundidad();
+
+        List<Arista<Nodo<Integer>>> aristas = gndp.kruskal();
+        for(Arista a : aristas){
+            System.out.println(a.toString());
+        }
     }
     
     /**
