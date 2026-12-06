@@ -5,6 +5,7 @@
 
 package com.mycompany.grafo_261147.presentacion;
 
+import com.mycompany.grafo_261147.Arista;
 import com.mycompany.grafo_261147.Grafo;
 import java.awt.BasicStroke;
 import java.awt.Color;
@@ -41,6 +42,8 @@ import javax.swing.JPanel;
  * @author EdgarUrias
  */
 public class PanelMapaSonora extends JPanel {
+    private List<Arista<String>> aristasResaltadas = List.of();
+    private Map<String, String> infoNodos = Map.of();   
 
     /** Clases de elementos que pueden seleccionarse en el mapa. */
     public enum TipoElemento {
@@ -434,5 +437,17 @@ public class PanelMapaSonora extends JPanel {
                 + (punto.getY() - a.getY()) * dy) / longitudCuadrada;
         factor = Math.max(0, Math.min(1, factor));
         return punto.distance(a.getX() + factor * dx, a.getY() + factor * dy);
+    }
+
+    public void mostrarResultadoAlgoritmo(List<Arista<String>> aristas, Map<String, String> infoPorCiudad) {
+        this.aristasResaltadas = (aristas != null) ? aristas : List.of();
+        this.infoNodos = (infoPorCiudad != null) ? infoPorCiudad : Map.of();
+        repaint();
+    }
+
+    public void limpiarResultados() {
+        this.aristasResaltadas = List.of();
+        this.infoNodos = Map.of();
+        repaint();
     }
 }

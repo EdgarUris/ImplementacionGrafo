@@ -28,6 +28,8 @@ public class PanelBotonesAlgoritmos extends JPanel {
         DIJKSTRA("Dijkstra"),
         /** Recorrido por niveles desde una ciudad. */
         BFS("BFS"),
+        /** Recorrido en profundidad desde una ciudad. */
+        DFS("DFS"),
         /** Red de carreteras de menor costo total. */
         KRUSKAL("Kruskal");
 
@@ -156,7 +158,9 @@ public class PanelBotonesAlgoritmos extends JPanel {
      * @return {@code true} para Dijkstra y BFS
      */
     private boolean requiereCiudad(Operacion operacion) {
-        return operacion == Operacion.DIJKSTRA || operacion == Operacion.BFS;
+        return operacion == Operacion.DIJKSTRA
+                || operacion == Operacion.BFS
+                || operacion == Operacion.DFS;
     }
 
     /**

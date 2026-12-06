@@ -34,6 +34,7 @@ public class PanelInformacionAlgoritmos extends JPanel {
     private final JLabel distancias;
     private final JLabel niveles;
     private final JLabel kruskal;
+    private final JLabel dfs;
 
     /**
      * Crea el panel con el texto inicial y los indicadores vacíos.
@@ -67,6 +68,8 @@ public class PanelInformacionAlgoritmos extends JPanel {
         distancias = crearEtiqueta("Dijkstra: —");
         niveles = crearEtiqueta("BFS: —");
         kruskal = crearEtiqueta("Kruskal: —");
+        dfs = crearEtiqueta("DFS: —");
+        indicadores.add(dfs);
         indicadores.add(distancias);
         indicadores.add(niveles);
         indicadores.add(kruskal);
@@ -115,4 +118,21 @@ public class PanelInformacionAlgoritmos extends JPanel {
         etiqueta.setAlignmentX(Component.LEFT_ALIGNMENT);
         return etiqueta;
     }
+
+    public void actualizarDijkstra(String origen, int ciudadesAlcanzadas) {
+        distancias.setText("Dijkstra desde " + origen + ": " + ciudadesAlcanzadas + " rutas calculadas");
+    }
+
+    public void actualizarBFS(String origen, int ciudadesVisitadas) {
+        niveles.setText("BFS desde " + origen + ": " + ciudadesVisitadas + " ciudades alcanzadas");
+    }
+
+    public void actualizarKruskal(double totalKm) {
+        kruskal.setText("Kruskal: red mínima total = " + (int) totalKm + " km");
+    }
+
+    public void actualizarDFS(String origen, int ciudadesVisitadas) {
+        dfs.setText("DFS desde " + origen + ": " + ciudadesVisitadas + " ciudades exploradas");
+    }
 }
+

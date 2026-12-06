@@ -5,8 +5,15 @@
 
 package com.mycompany.grafo_261147.presentacion;
 
+import com.mycompany.grafo_261147.Arista;
 import com.mycompany.grafo_261147.Grafo;
+import com.mycompany.grafo_261147.ResultadoCaminos;
+import com.mycompany.grafo_261147.presentacion.PanelBotonesAlgoritmos.Operacion;
 import java.awt.BorderLayout;
+import java.awt.Dimension;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
 import javax.swing.BorderFactory;
 import javax.swing.JFrame;
 import javax.swing.JLabel;
@@ -38,7 +45,75 @@ public class VisualizadorMapaSonora extends JFrame {
 
         PanelBotonesAlgoritmos botones =
                 new PanelBotonesAlgoritmos(panel::getSeleccion);
-        botones.setAlEjecutar(informacion::actualizar);
+        botones.setAlEjecutar((operacion, seleccion) -> {
+            if (operacion != Operacion.KRUSKAL && seleccion == null) {
+                panel.limpiarResultados();
+                return;
+            }
+
+            switch (operacion) {
+                case DIJKSTRA -> {
+                    String origen = seleccion.vertice();
+                    ResultadoCaminos<String> res = grafo.dijkstra(origen);
+                    List<String> vertices = grafo.obtenerVertices();
+                    Map<String, String> badges = new HashMap<>();
+                    StringBuilder detalle = new StringBuilder("Distancias mínimas desde " + origen + ":\n");
+
+                    for (int i = 0; i < vertices.size(); i++) {
+                        String ciudad = vertices.get(i);
+                        double d = res.getDistancias().get(i);
+                        String txt = (d == Double.MAX_VALUE) ? "∞" : ((int) d) + " km";
+                        badges.put(ciudad, txt);
+                        detalle.append("• ").append(ciudad).append(": ").append(txt).append("\n");
+                    }
+                    panel.mostrarResultadoAlgoritmo(List.of(), badges);
+                    informacion.mostrarExplicacion(detalle.toString());
+                    informacion.actualizarDijkstra(origen, vertices.size());
+                }
+                case BFS -> {
+                    String origen = seleccion.vertice();
+                    Map<String, Integer> niveles = grafo.bfsConNiveles(origen);
+                    Map<String, String> badges = new HashMap<>();
+                    StringBuilder detalle = new StringBuilder("Recorrido BFS por niveles desde " + origen + ":\n");
+
+                    niveles.forEach((ciudad, nivel) -> {
+                        badges.put(ciudad, "N" + nivel);
+                        detalle.append("• Nivel ").append(nivel).append(": ").append(ciudad).append("\n");
+                    });
+                    panel.mostrarResultadoAlgoritmo(List.of(), badges);
+                    informacion.mostrarExplicacion(detalle.toString());
+                    informacion.actualizarBFS(origen, niveles.size());
+                }
+                case DFS -> {
+                    String origen = seleccion.vertice();
+                    Grafo.ResultadoDFS<String> res = grafo.dfsDesde(origen);
+                    Map<String, String> badges = new HashMap<>();
+                    StringBuilder detalle = new StringBuilder("Recorrido DFS desde " + origen + ":\n");
+
+                    List<String> orden = res.ordenVisita();
+                    for (int i = 0; i < orden.size(); i++) {
+                        String ciudad = orden.get(i);
+                        badges.put(ciudad, "#" + (i + 1));
+                        detalle.append(i + 1).append(". ").append(ciudad).append("\n");
+                    }
+                    panel.mostrarResultadoAlgoritmo(res.aristasRecorrido(), badges);
+                    informacion.mostrarExplicacion(detalle.toString());
+                    informacion.actualizarDFS(origen, orden.size());
+                }
+                case KRUSKAL -> {
+                    List<Arista<String>> mst = grafo.kruskal();
+                    double totalKm = mst.stream().mapToDouble(Arista::peso).sum();
+                    StringBuilder detalle = new StringBuilder("Red mínima (Kruskal) — Total: " + (int) totalKm + " km\n");
+                    for (Arista<String> a : mst) {
+                        detalle.append("• ").append(a.origen()).append(" ↔ ").append(a.destino())
+                            .append(" (").append((int) a.peso()).append(" km)\n");
+                    }
+                    panel.mostrarResultadoAlgoritmo(mst, Map.of());
+                    informacion.mostrarExplicacion(detalle.toString());
+                    informacion.actualizarKruskal(totalKm);
+                }
+            }
+        });
         botones.setAlExplicar(informacion::mostrarExplicacion);
 
         JLabel estado = new JLabel(SIN_SELECCION);
@@ -46,14 +121,23 @@ public class VisualizadorMapaSonora extends JFrame {
         panel.setSeleccionListener(seleccion ->
                 estado.setText(seleccion == null ? SIN_SELECCION : seleccion.descripcion()));
 
-        PanelMapaConInformacion mapaConInformacion =
-                new PanelMapaConInformacion(panel, informacion);
+        informacion.setPreferredSize(new Dimension(360, 0));
 
         add(botones, BorderLayout.NORTH);
-        add(mapaConInformacion, BorderLayout.CENTER);
+        add(informacion, BorderLayout.WEST);
+        add(panel, BorderLayout.CENTER);
         add(estado, BorderLayout.SOUTH);
+
         pack();
-        setLocationRelativeTo(null);
+        setExtendedState(JFrame.MAXIMIZED_BOTH);informacion.setPreferredSize(new Dimension(360, 0));
+
+        add(botones, BorderLayout.NORTH);
+        add(informacion, BorderLayout.WEST);
+        add(panel, BorderLayout.CENTER);
+        add(estado, BorderLayout.SOUTH);
+
+        pack();
+        setExtendedState(JFrame.MAXIMIZED_BOTH);
     }
 
     /**
@@ -72,3 +156,4 @@ public class VisualizadorMapaSonora extends JFrame {
         mostrar();
     }
 }
+

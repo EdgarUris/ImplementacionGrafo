@@ -15,6 +15,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 import java.util.Queue;
+import java.util.LinkedHashMap;
 
 /**
  * Grafo genérico implementado con una matriz de adyacencia.
@@ -31,6 +32,7 @@ public class Grafo<T> {
     private Double[][] matriz;
     private final List<T> vertices; // vértices del grafo en orden de inserción
     private final Map<T, Integer> posiciones; // guarda cada vértice con su posición
+    public record ResultadoDFS<T>(List<T> ordenVisita, List<Arista<T>> aristasRecorrido) {}
     private TipoGrafo tipo;
 
     /**
@@ -392,6 +394,28 @@ public class Grafo<T> {
         }
     }
 
+    public Map<T, Integer> bfsConNiveles(T verticeInicio) {
+        obtenerIndice(verticeInicio);
+        Map<T, Integer> niveles = new LinkedHashMap<>();
+        Queue<T> cola = new LinkedList<>();
+
+        niveles.put(verticeInicio, 0);
+        cola.add(verticeInicio);
+
+        while (!cola.isEmpty()) {
+            T actual = cola.poll();
+            int nivelActual = niveles.get(actual);
+
+            for (T vecino : getAdyacentesDe(actual)) {
+                if (!niveles.containsKey(vecino)) {
+                    niveles.put(vecino, nivelActual + 1);
+                    cola.add(vecino);
+                }
+            }
+        }
+        return niveles;
+    }
+    
     /**
      * Realiza una búsqueda en profundidad (DFS) e imprime el orden de visita.
      *
@@ -433,6 +457,28 @@ public class Grafo<T> {
         }
     }
 
+    public ResultadoDFS<T> dfsDesde(T verticeInicio) {
+        obtenerIndice(verticeInicio);
+        boolean[] visitado = new boolean[vertices.size()];
+        List<T> orden = new ArrayList<>();
+        List<Arista<T>> aristas = new ArrayList<>();
+
+        dfsRec(verticeInicio, visitado, orden, aristas);
+        return new ResultadoDFS<>(orden, aristas);
+    }
+
+    private void dfsRec(T actual, boolean[] visitado, List<T> orden, List<Arista<T>> aristas) {
+        visitado[posiciones.get(actual)] = true;
+        orden.add(actual);
+
+        for (T vecino : getAdyacentesDe(actual)) {
+            if (!visitado[posiciones.get(vecino)]) {
+                aristas.add(new Arista<>(actual, vecino, getPeso(actual, vecino)));
+                dfsRec(vecino, visitado, orden, aristas);
+            }
+        }
+    }
+
     /**
      * Calcula los caminos más cortos desde un vértice origen mediante el
      * algoritmo de Dijkstra. Solo se aplica a grafos dirigidos con pesos no
@@ -446,10 +492,7 @@ public class Grafo<T> {
      * @throws IllegalArgumentException si el vértice origen no existe en el grafo
      */
     public ResultadoCaminos<T> dijkstra(T vOrigen) {
-        if (!tipo.esDirigido()) {
-            throw new UnsupportedOperationException(
-                    "Dijkstra solo está disponible para grafos dirigidos");
-        }
+        
         int indiceOrigen = obtenerIndice(vOrigen);
 
         List<Double> shortest = new ArrayList<>(

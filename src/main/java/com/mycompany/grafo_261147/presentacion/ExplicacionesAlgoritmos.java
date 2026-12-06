@@ -36,6 +36,7 @@ public final class ExplicacionesAlgoritmos {
         return switch (operacion) {
             case DIJKSTRA -> dijkstra(seleccion);
             case BFS -> bfs(seleccion);
+            case DFS -> dfs(seleccion);
             case KRUSKAL -> kruskal();
         };
     }
@@ -73,6 +74,14 @@ public final class ExplicacionesAlgoritmos {
                 + "Cuando se implemente, la parte inferior izquierda mostrará los "
                 + "niveles de cada ciudad.\n\n"
                 + "Estado: pendiente de implementar.";
+    }
+
+    private static String dfs(Seleccion seleccion) {
+        return "DFS (búsqueda en profundidad) explora una ruta de carreteras "
+                + "avanzando lo más lejos posible desde " + seleccion.vertice()
+                + " antes de retroceder.\n\n"
+                + "En el mapa se muestran las carreteras seguidas y el orden (#1, #2...) "
+                + "en que se visita cada ciudad.";
     }
 
     /**
