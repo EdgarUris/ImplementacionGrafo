@@ -32,7 +32,15 @@ public class Grafo<T> {
     private Double[][] matriz;
     private final List<T> vertices; // vértices del grafo en orden de inserción
     private final Map<T, Integer> posiciones; // guarda cada vértice con su posición
-    public record ResultadoDFS<T>(List<T> ordenVisita, List<Arista<T>> aristasRecorrido) {}
+    /**
+     * Resultado de una búsqueda en profundidad.
+     *
+     * @param <T> tipo de dato almacenado en los vértices
+     * @param ordenVisita vértices en el orden en que fueron descubiertos
+     * @param aristasRecorrido aristas usadas para llegar a cada vértice
+     */
+    public record ResultadoDFS<T>(List<T> ordenVisita, List<Arista<T>> aristasRecorrido) {
+    }
     private TipoGrafo tipo;
 
     /**
@@ -394,6 +402,15 @@ public class Grafo<T> {
         }
     }
 
+    /**
+     * Calcula el nivel de cada vértice alcanzable desde el origen mediante BFS.
+     * El origen tiene nivel 0, sus vecinos nivel 1, y así sucesivamente.
+     *
+     * @param verticeInicio vértice desde el que comienza la búsqueda
+     * @return mapa de vértice a nivel; solo incluye los vértices alcanzables
+     * @throws NullPointerException si {@code verticeInicio} es {@code null}
+     * @throws IllegalArgumentException si el vértice no pertenece al grafo
+     */
     public Map<T, Integer> bfsConNiveles(T verticeInicio) {
         obtenerIndice(verticeInicio);
         Map<T, Integer> niveles = new LinkedHashMap<>();
@@ -457,6 +474,14 @@ public class Grafo<T> {
         }
     }
 
+    /**
+     * Recorre en profundidad el grafo desde el vértice indicado.
+     *
+     * @param verticeInicio vértice desde el que comienza la búsqueda
+     * @return orden de descubrimiento y aristas del recorrido
+     * @throws NullPointerException si {@code verticeInicio} es {@code null}
+     * @throws IllegalArgumentException si el vértice no pertenece al grafo
+     */
     public ResultadoDFS<T> dfsDesde(T verticeInicio) {
         obtenerIndice(verticeInicio);
         boolean[] visitado = new boolean[vertices.size()];
@@ -467,6 +492,15 @@ public class Grafo<T> {
         return new ResultadoDFS<>(orden, aristas);
     }
 
+    /**
+     * Visita recursivamente un vértice y registra el orden y las aristas del
+     * recorrido.
+     *
+     * @param actual   vértice que se está visitando
+     * @param visitado arreglo de vértices ya visitados
+     * @param orden    lista donde se guarda el orden de descubrimiento
+     * @param aristas  lista donde se guardan las aristas del recorrido
+     */
     private void dfsRec(T actual, boolean[] visitado, List<T> orden, List<Arista<T>> aristas) {
         visitado[posiciones.get(actual)] = true;
         orden.add(actual);

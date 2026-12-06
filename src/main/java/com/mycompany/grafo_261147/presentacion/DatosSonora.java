@@ -36,7 +36,6 @@ public final class DatosSonora {
         UBICACIONES.put("Heroica Guaymas", new Point(443, 545));
         UBICACIONES.put("Ciudad Obregón", new Point(543, 595));
         UBICACIONES.put("Navojoa", new Point(589, 640));
-        UBICACIONES.put("Pueblo Yaqui", new Point(534, 606));
         UBICACIONES.put("Nacozari", new Point(568, 253));
         UBICACIONES.put("Álamos", new Point(641, 643));
     }
@@ -72,12 +71,11 @@ public final class DatosSonora {
         conectar(grafo, "Ciudad Obregón", "Navojoa", 68);
         conectar(grafo, "Navojoa", "Álamos", 53);
         conectar(grafo, "San Luis Río Colorado", "Heroica Caborca", 315);
-        conectar(grafo, "Cananea", "Hermosillo", 285);
+        conectar(grafo, "Cananea", "Hermosillo", 235);
         conectar(grafo, "Hermosillo", "Ciudad Obregón", 252);
         conectar(grafo, "Ciudad Obregón", "Álamos", 115);
-        conectar(grafo, "Ciudad Obregón", "Pueblo Yaqui", 35);
         conectar(grafo, "Agua Prieta", "Nacozari", 110);
-        conectar(grafo, "Nacozari", "Hermosillo", 250);
+        conectar(grafo, "Nacozari", "Hermosillo", 210);
 
         return grafo;
     }

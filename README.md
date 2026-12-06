@@ -198,7 +198,7 @@ El algoritmo ordena las aristas por peso y las agrega solo si conectan component
 Con este grafo fue posible implementar la visualización de un Mapa de Sonora en Java
 
 - `DatosSonora`: grafo no dirigido y ponderado (distancias en km) y coordenadas de cada ciudad sobre el mapa.
-- `PanelMapaSonora`: dibuja la imagen del mapa de fondo como fondo y traza encima los vértices y aristas leyendo el grafo. Un clic resalta la ciudad o la arista más cercana; solo puede haber un elemento resaltado y un clic en zona vacía lo quita.
+- `PanelMapaSonora`: dibuja la imagen del mapa de fondo como fondo y traza encima los vértices y aristas leyendo el grafo. Un clic resalta la ciudad o la arista más cercana; solo puede haber un elemento resaltado y un clic en zona vacía lo quita. También dibuja sobre cada ciudad el nivel de BFS o el orden de descubrimiento de DFS, en el color de resaltado.
 - `VisualizadorMapaSonora`: `JFrame` con el panel y una barra de estado que muestra la selección.
 
 Para abrirlo, ejecuta la clase `VisualizadorMapaSonora` (método `main`). Maven copia la imagen al classpath mediante la sección `<resources>` de `pom.xml`.
@@ -216,5 +216,4 @@ Todos los métodos públicos y privados están documentados con Javadoc.
 
 ## Pendientes
 
-- BST (para un proyecto)
 - Detección de ciclos en grafos dirigidos

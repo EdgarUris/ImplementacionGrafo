@@ -5,18 +5,23 @@
 
 package com.mycompany.grafo_261147.presentacion;
 
+import java.awt.Color;
+import java.awt.Cursor;
 import java.awt.FlowLayout;
+import java.awt.Font;
 import java.util.Objects;
 import java.util.function.Consumer;
 import java.util.function.Supplier;
 import javax.swing.BorderFactory;
 import javax.swing.JButton;
 import javax.swing.JPanel;
+import javax.swing.border.TitledBorder;
 
 /**
- * Panel superior con los botones de los tres algoritmos. Por ahora no ejecuta
- * los algoritmos: valida la selección necesaria, envía la explicación al panel
- * informativo del mapa y avisa a los listeners para actualizar los resultados.
+ * Panel superior con los botones de los algoritmos. Valida la selección
+ * necesaria, envía la explicación al panel informativo del mapa y avisa a los
+ * listeners para actualizar los resultados. El botón pulsado queda marcado con
+ * un color ámbar para que se vea qué operación se ejecutó.
  *
  * @author EdgarUrias
  */
@@ -69,9 +74,15 @@ public class PanelBotonesAlgoritmos extends JPanel {
         void alEjecutar(Operacion operación, PanelMapaSonora.Seleccion seleccion);
     }
 
+    private static final Color COLOR_CABECERA = new Color(0x2F7AE2);
+    private static final Color COLOR_BOTON = Color.WHITE;
+    private static final Color COLOR_BOTON_ACTIVO = new Color(0xFFC857);
+    private static final Color COLOR_TEXTO_BOTON = new Color(0x203A66);
+
     private final Supplier<PanelMapaSonora.Seleccion> seleccionActual;
     private AlEjecutar alEjecutar;
     private Consumer<String> alExplicar;
+    private JButton botonActivo;
 
     /**
      * Crea el panel de botones.
@@ -83,8 +94,14 @@ public class PanelBotonesAlgoritmos extends JPanel {
         this.seleccionActual = Objects.requireNonNull(
                 seleccionActual, "El proveedor de selección no puede ser null");
 
-        setLayout(new FlowLayout(FlowLayout.LEFT, 8, 6));
-        setBorder(BorderFactory.createTitledBorder("Algoritmos (vista previa)"));
+        setLayout(new FlowLayout(FlowLayout.LEFT, 10, 8));
+        setBackground(COLOR_CABECERA);
+
+        TitledBorder titulo = BorderFactory.createTitledBorder(
+                BorderFactory.createLineBorder(Color.WHITE, 1), "Algoritmos");
+        titulo.setTitleColor(Color.WHITE);
+        titulo.setTitleFont(new Font("Segoe UI", Font.BOLD, 12));
+        setBorder(titulo);
 
         for (Operacion operacion : Operacion.values()) {
             add(crearBoton(operacion));
@@ -117,8 +134,35 @@ public class PanelBotonesAlgoritmos extends JPanel {
      */
     private JButton crearBoton(Operacion operacion) {
         JButton boton = new JButton(operacion.getEtiqueta());
-        boton.addActionListener(evento -> alPulsar(operacion));
+        boton.setOpaque(true);
+        boton.setContentAreaFilled(true);
+        boton.setBorderPainted(false);
+        boton.setFocusPainted(false);
+        boton.setBackground(COLOR_BOTON);
+        boton.setForeground(COLOR_TEXTO_BOTON);
+        boton.setFont(new Font("Segoe UI", Font.BOLD, 13));
+        boton.setBorder(BorderFactory.createEmptyBorder(7, 16, 7, 16));
+        boton.setCursor(new Cursor(Cursor.HAND_CURSOR));
+        boton.addActionListener(evento -> {
+            marcarBoton(boton);
+            alPulsar(operacion);
+        });
         return boton;
+    }
+
+    /**
+     * Marca el botón pulsado con el color activo y devuelve el anterior a blanco.
+     *
+     * @param boton botón que acaba de pulsarse
+     */
+    private void marcarBoton(JButton boton) {
+        if (botonActivo != null) {
+            botonActivo.setBackground(COLOR_BOTON);
+            botonActivo.setForeground(COLOR_TEXTO_BOTON);
+        }
+        botonActivo = boton;
+        botonActivo.setBackground(COLOR_BOTON_ACTIVO);
+        botonActivo.setForeground(new Color(0x1B2A41));
     }
 
     /**

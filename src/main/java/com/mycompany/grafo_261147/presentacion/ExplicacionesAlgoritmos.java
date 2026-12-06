@@ -76,11 +76,17 @@ public final class ExplicacionesAlgoritmos {
                 + "Estado: pendiente de implementar.";
     }
 
+    /**
+     * Explicación de la búsqueda en profundidad.
+     *
+     * @param seleccion ciudad desde la que se ejecutaría
+     * @return texto explicativo
+     */
     private static String dfs(Seleccion seleccion) {
         return "DFS (búsqueda en profundidad) explora una ruta de carreteras "
                 + "avanzando lo más lejos posible desde " + seleccion.vertice()
                 + " antes de retroceder.\n\n"
-                + "En el mapa se muestran las carreteras seguidas y el orden (#1, #2...) "
+                + "En el mapa se muestran las carreteras seguidas y el orden (1, 2...) "
                 + "en que se visita cada ciudad.";
     }
 

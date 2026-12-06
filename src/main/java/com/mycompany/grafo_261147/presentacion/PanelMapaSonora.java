@@ -23,8 +23,10 @@ import java.awt.image.BufferedImage;
 import java.io.IOException;
 import java.net.URL;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import java.util.Objects;
 import java.util.function.Consumer;
 import javax.imageio.ImageIO;
@@ -86,6 +88,7 @@ public class PanelMapaSonora extends JPanel {
     private record Transformacion(double escala, double desplazamientoX, double desplazamientoY) {
     }
 
+    private static final Color COLOR_FONDO = new Color(0xFFFAE5);
     private static final Color COLOR_ARISTA = new Color(35, 70, 110, 190);
     private static final Color COLOR_VERTICE = new Color(25, 120, 220, 200);
     private static final Color COLOR_RESALTADO = new Color(255, 90, 20);
@@ -111,7 +114,7 @@ public class PanelMapaSonora extends JPanel {
         DatosSonora.verificarSincronizacion(grafo);
         this.imagen = cargarImagen();
 
-        setBackground(Color.WHITE);
+        setBackground(COLOR_FONDO);
         setPreferredSize(new Dimension(imagen.getWidth(), imagen.getHeight()));
         addMouseListener(new MouseAdapter() {
             /**
@@ -222,6 +225,7 @@ public class PanelMapaSonora extends JPanel {
     private void dibujarAristas(Graphics2D g2, Transformacion t) {
         List<String> vertices = grafo.obtenerVertices();
         Map<String, Integer> indices = indiceDeVertices(vertices);
+        Set<String> resaltadasPorAlgoritmo = clavesAristasResaltadas();
 
         for (int i = 0; i < vertices.size(); i++) {
             String origen = vertices.get(i);
@@ -236,9 +240,10 @@ public class PanelMapaSonora extends JPanel {
 
                 Point2D p1 = puntoPantalla(origen, t);
                 Point2D p2 = puntoPantalla(destino, t);
-                boolean resaltada = seleccion != null
-                        && seleccion.tipo() == TipoElemento.ARISTA
-                        && esMismaArista(seleccion, origen, destino);
+                boolean resaltada = resaltadasPorAlgoritmo.contains(claveArista(origen, destino))
+                        || (seleccion != null
+                                && seleccion.tipo() == TipoElemento.ARISTA
+                                && esMismaArista(seleccion, origen, destino));
 
                 g2.setColor(resaltada ? COLOR_RESALTADO : COLOR_ARISTA);
                 g2.setStroke(new BasicStroke(resaltada ? 4f : 1.6f));
@@ -280,6 +285,53 @@ public class PanelMapaSonora extends JPanel {
     }
 
     /**
+     * Crea el conjunto de claves de las aristas resaltadas por un algoritmo.
+     *
+     * @return claves de aristas, sin importar el orden de sus extremos
+     */
+    private Set<String> clavesAristasResaltadas() {
+        Set<String> claves = new HashSet<>();
+        for (Arista<String> arista : aristasResaltadas) {
+            claves.add(claveArista(arista.origen(), arista.destino()));
+        }
+        return claves;
+    }
+
+    /**
+     * Construye una clave para una arista que no depende del orden de extremos.
+     *
+     * @param a primera ciudad
+     * @param b segunda ciudad
+     * @return clave de la arista
+     */
+    private String claveArista(String a, String b) {
+        return a.compareTo(b) <= 0 ? a + "|" + b : b + "|" + a;
+    }
+
+    /**
+     * Dibuja una etiqueta con el nivel o el orden de descubrimiento sobre la
+     * ciudad, usando el color de resaltado.
+     *
+     * @param g2    contexto gráfico
+     * @param punto posición de la ciudad en pantalla
+     * @param texto número que se muestra sobre la ciudad
+     */
+    private void dibujarEtiqueta(Graphics2D g2, Point2D punto, String texto) {
+        FontMetrics fuentes = g2.getFontMetrics();
+        int ancho = fuentes.stringWidth(texto) + 8;
+        int alto = fuentes.getAscent() + fuentes.getDescent() + 4;
+        int x = (int) Math.round(punto.getX() - ancho / 2.0);
+        int y = (int) Math.round(punto.getY() - alto / 2.0);
+
+        g2.setColor(new Color(255, 255, 255, 235));
+        g2.fillRoundRect(x, y, ancho, alto, 6, 6);
+        g2.setStroke(new BasicStroke(1.5f));
+        g2.setColor(COLOR_RESALTADO);
+        g2.drawRoundRect(x, y, ancho, alto, 6, 6);
+        g2.drawString(texto, x + 4, y + fuentes.getAscent() + 2);
+    }
+
+    /**
      * Dibuja los marcadores de las ciudades sobre el mapa.
      *
      * @param g2 contexto gráfico
@@ -300,6 +352,11 @@ public class PanelMapaSonora extends JPanel {
             g2.setColor(resaltado ? Color.WHITE : new Color(20, 50, 85));
             g2.setStroke(new BasicStroke(resaltado ? 3f : 1.5f));
             g2.drawOval(x, y, radio * 2, radio * 2);
+
+            String etiqueta = infoNodos.get(vertice);
+            if (etiqueta != null) {
+                dibujarEtiqueta(g2, p, etiqueta);
+            }
         }
     }
 
@@ -439,12 +496,23 @@ public class PanelMapaSonora extends JPanel {
         return punto.distance(a.getX() + factor * dx, a.getY() + factor * dy);
     }
 
-    public void mostrarResultadoAlgoritmo(List<Arista<String>> aristas, Map<String, String> infoPorCiudad) {
-        this.aristasResaltadas = (aristas != null) ? aristas : List.of();
-        this.infoNodos = (infoPorCiudad != null) ? infoPorCiudad : Map.of();
+    /**
+     * Muestra en el mapa el resultado de un algoritmo: resalta las aristas
+     * indicadas y dibuja sobre cada ciudad su etiqueta correspondiente.
+     *
+     * @param aristas         aristas que deben aparecer resaltadas
+     * @param infoPorCiudad   texto que se dibuja sobre cada ciudad
+     */
+    public void mostrarResultadoAlgoritmo(List<Arista<String>> aristas,
+            Map<String, String> infoPorCiudad) {
+        this.aristasResaltadas = (aristas != null) ? List.copyOf(aristas) : List.of();
+        this.infoNodos = (infoPorCiudad != null) ? new HashMap<>(infoPorCiudad) : Map.of();
         repaint();
     }
 
+    /**
+     * Quita del mapa las aristas resaltadas y las etiquetas de ciudades.
+     */
     public void limpiarResultados() {
         this.aristasResaltadas = List.of();
         this.infoNodos = Map.of();

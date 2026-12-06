@@ -10,7 +10,9 @@ import com.mycompany.grafo_261147.Grafo;
 import com.mycompany.grafo_261147.ResultadoCaminos;
 import com.mycompany.grafo_261147.presentacion.PanelBotonesAlgoritmos.Operacion;
 import java.awt.BorderLayout;
+import java.awt.Color;
 import java.awt.Dimension;
+import java.awt.Font;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -22,8 +24,8 @@ import javax.swing.SwingUtilities;
 /**
  * Ventana que muestra el mapa de Sonora con el grafo de ciudades dibujado
  * sobre él. Incluye un panel superior con los botones de los algoritmos, una
- * barra de estado con el elemento seleccionado y un panel informativo
- * superpuesto en la esquina inferior izquierda del mapa.
+ * barra de estado con el elemento seleccionado y un panel informativo lateral.
+ * La cabecera y el pie usan azul, el mapa crema y el panel de resultados verde.
  *
  * @author EdgarUrias
  */
@@ -31,6 +33,8 @@ public class VisualizadorMapaSonora extends JFrame {
 
     private static final String SIN_SELECCION =
             "Haz clic en una ciudad o en una carretera";
+    private static final Color COLOR_CABECERA_PIE = new Color(0x2F7AE2);
+    private static final Color COLOR_FONDO = new Color(0xFFFAE5);
 
     /**
      * Crea la ventana con el grafo ya definido en {@link DatosSonora}.
@@ -38,6 +42,7 @@ public class VisualizadorMapaSonora extends JFrame {
     public VisualizadorMapaSonora() {
         super("Mapa de Sonora");
         setDefaultCloseOperation(JFrame.DISPOSE_ON_CLOSE);
+        getContentPane().setBackground(COLOR_FONDO);
 
         Grafo<String> grafo = DatosSonora.crearGrafo();
         PanelMapaSonora panel = new PanelMapaSonora(grafo);
@@ -77,7 +82,7 @@ public class VisualizadorMapaSonora extends JFrame {
                     StringBuilder detalle = new StringBuilder("Recorrido BFS por niveles desde " + origen + ":\n");
 
                     niveles.forEach((ciudad, nivel) -> {
-                        badges.put(ciudad, "N" + nivel);
+                        badges.put(ciudad, String.valueOf(nivel));
                         detalle.append("• Nivel ").append(nivel).append(": ").append(ciudad).append("\n");
                     });
                     panel.mostrarResultadoAlgoritmo(List.of(), badges);
@@ -93,7 +98,7 @@ public class VisualizadorMapaSonora extends JFrame {
                     List<String> orden = res.ordenVisita();
                     for (int i = 0; i < orden.size(); i++) {
                         String ciudad = orden.get(i);
-                        badges.put(ciudad, "#" + (i + 1));
+                        badges.put(ciudad, String.valueOf(i + 1));
                         detalle.append(i + 1).append(". ").append(ciudad).append("\n");
                     }
                     panel.mostrarResultadoAlgoritmo(res.aristasRecorrido(), badges);
@@ -117,19 +122,15 @@ public class VisualizadorMapaSonora extends JFrame {
         botones.setAlExplicar(informacion::mostrarExplicacion);
 
         JLabel estado = new JLabel(SIN_SELECCION);
-        estado.setBorder(BorderFactory.createEmptyBorder(6, 10, 6, 10));
+        estado.setOpaque(true);
+        estado.setBackground(COLOR_CABECERA_PIE);
+        estado.setForeground(Color.WHITE);
+        estado.setFont(new Font("Segoe UI", Font.PLAIN, 12));
+        estado.setBorder(BorderFactory.createEmptyBorder(8, 12, 8, 12));
         panel.setSeleccionListener(seleccion ->
                 estado.setText(seleccion == null ? SIN_SELECCION : seleccion.descripcion()));
 
         informacion.setPreferredSize(new Dimension(360, 0));
-
-        add(botones, BorderLayout.NORTH);
-        add(informacion, BorderLayout.WEST);
-        add(panel, BorderLayout.CENTER);
-        add(estado, BorderLayout.SOUTH);
-
-        pack();
-        setExtendedState(JFrame.MAXIMIZED_BOTH);informacion.setPreferredSize(new Dimension(360, 0));
 
         add(botones, BorderLayout.NORTH);
         add(informacion, BorderLayout.WEST);
